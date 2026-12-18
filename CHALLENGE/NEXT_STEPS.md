@@ -31,14 +31,14 @@ Replace the placeholder at [app/product/page.tsx](app/product/page.tsx) with a r
 
 ### Requirements
 
-- The page shows, at minimum: **image, name, brand, price, description**, and an **Add to Cart** button.
-- If the product has a promotional price lower than the regular price (`ec_promo_price`), show both, with the regular price struck through.
-- Show a breadcrumb from the product's category (`ec_category`), starting with a link to Home.
-- The data is fetched **on the server**, so a hard reload of `/product?id=…` renders the full page without relying on the URL's `name` and `price` values.
-- A missing or unknown `id` shows a clear "Product not found" message with a link back to the store. The page must not crash.
-- The **product-view event** is still sent exactly once per page view.
-- Adding to cart from the PDP updates both the store's cart and the Headless cart, the same way the product cards do.
-- The layout works on mobile (one column) and desktop (image and details side by side).
+- The page shows, at minimum: **image, name, brand, price, description**, and an **Add to Cart** button. - done
+- If the product has a promotional price lower than the regular price (`ec_promo_price`), show both, with the regular price struck through. - done, configured the ec_promo_price in Coveo Fields
+- Show a breadcrumb from the product's category (`ec_category`), starting with a link to Home. - done, link to homepage only, no link to categories, as this was not requested
+- The data is fetched **on the server**, so a hard reload of `/product?id=…` renders the full page without relying on the URL's `name` and `price` values. - done, kept the name and price in the url, query made only using product id
+- A missing or unknown `id` shows a clear "Product not found" message with a link back to the store. The page must not crash. - done. add a product not found page
+- The **product-view event** is still sent exactly once per page view. - done
+- Adding to cart from the PDP updates both the store's cart and the Headless cart, the same way the product cards do. - done. tested with page reload. add cartAction event is triggered
+- The layout works on mobile (one column) and desktop (image and details side by side). - done
 
 ### Hints
 
@@ -47,7 +47,44 @@ Replace the placeholder at [app/product/page.tsx](app/product/page.tsx) with a r
 - [components/cart/add-to-cart-button.tsx](components/cart/add-to-cart-button.tsx) is sized for product cards. You may need a larger version for the PDP without changing how the cards look.
 - Product cards build the PDP link in [components/product-button-with-image.tsx](components/product-button-with-image.tsx). Product names can contain `&` or `#`. Check that those links still work.
 
----
+### Implementation
+
+How it works
+
+- Server-side lookup (lib/fetch-product.ts): the server searches Coveo with the product ID as the query and keeps only the result whose ec_product_id
+  matches exactly. Searching by exact ID returned only that product; searching by name returned other products too, which is why I search by ID. The
+  page and the browser-tab title share one lookup.
+- Page (app/product/page.tsx): shows the image, brand, name, price, description and Add to Cart. Prices are formatted in your configured currency. A
+  promo price shows in red next to the struck-through regular price. The breadcrumb comes from ec_category: Home / Canoes & Kayaks / Kayaks / Sports
+  Kayaks / product name. Category levels are plain text because there are no category pages to link to. The layout is one column on mobile and two
+  side by side from the md breakpoint.
+- Product not found (app/product/not-found.tsx): a missing ID, an unknown ID or a Coveo error returns a 404 page with a "Back to the store" button.
+- Only id is read from the URL. name and price are ignored.
+- Add to Cart: the existing button gets a size="lg" option (full width, blue, "Add to Cart"). Cards keep the default small grey "Add" button, so they
+  look the same.
+- Links: a new lib/product-url.ts builds PDP links with URLSearchParams, so & and # in names are encoded. I used it in the product cards and also in
+- Add to Cart: the existing button gets a size="lg" option (full width, blue, "Add to Cart"). Cards keep the default small grey "Add" button, so they look the same.
+- Links: a new lib/product-url.ts builds PDP links with URLSearchParams, so & and # in names are encoded. I used it in the product cards and also in components/instant-product.tsx (the search-box suggestions), which
+  had the same problem.
+
+Verified
+
+- Server rendering: a hard reload of /product?id=SKKP_556F_WH has the breadcrumb, brand, name, price, button and description in the HTML. Adding a fake name and price to the URL changes nothing.
+- Unknown IDs: /product, ?id=NOPE_123, ?id=%26%23 and a partial ID all return the 404 page.
+- Events: each page load sends exactly one ec.productView with the Coveo data, including after a reload.
+- Add to Cart: the badge goes from 0 to 1, the cart cookie holds the product, and Headless sends ec.cartAction.
+- Card click: clicking a card on /search?q=kayak opens the right PDP.
+- Encoding: a name like Rock & Roll #1 survives the round trip.
+
+Test products:
+
+- http://localhost:3001/product?id=WSLB_CF04_YL&name=Eco-Tour+SUP+Adventure&price=749.99 - promo price and special chars in name ( ' and "" )
+- http://localhost:3001/product?id=NXPDLS_DEC6_GN&name=Adventure+Glide+%26Paddleboard&price=1249.99 - & in name
+- http://localhost:3001/product?id=AMPDLI_72E7_WH&name=Fitness+Wave+%23Paddleboard&price=374.99 - # in name
+- no promo price product: http://localhost:3001/product?id=VASTM_3AFE_MC&name=EcoCommute+Essential+Backpack&price=89.99
+
+Url encoding is working fine
+Also modified the cart to display the discounted price, if available
 
 ## Task 2: Add a recommendation slot to the PDP
 
@@ -170,8 +207,21 @@ For each task, tick the box and write **step-by-step instructions I can follow t
 I will test your submission by following your steps only, so anything you don't describe can't earn marks.
 
 - [ ] **Task 1: product page**
+
   - How to test:
-    1. …
+
+    1. Search for a product and click it. You should see the PDP page
+       Use the following pages for testing:
+
+    - http://localhost:3001/product?id=WSLB_CF04_YL&name=Eco-Tour+SUP+Adventure&price=749.99 - promo price and special chars in name ( ' and "" )
+    - http://localhost:3001/product?id=NXPDLS_DEC6_GN&name=Adventure+Glide+%26Paddleboard&price=1249.99 - & in name
+    - http://localhost:3001/product?id=AMPDLI_72E7_WH&name=Fitness+Wave+%23Paddleboard&price=374.99 - # in name
+    - no promo price product: http://localhost:3001/product?id=VASTM_3AFE_MC&name=EcoCommute+Essential+Backpack&price=89.99
+
+    2. Change the product id, from url to an invalid one, you should be displayed the product not found page
+
+    Note: products list was updated locally and re-uploaded.
+
 - [ ] **Task 2: PDP recommendations** (plus the write-up)
   - How to test:
     1. …

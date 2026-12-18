@@ -1,6 +1,7 @@
 import { useInstantProducts } from "@/lib/commerce-engine";
-import Image from "next/image";
+import ProductImage from "@/components/product-image";
 import Link from "next/link";
+import { productUrl } from "@/lib/product-url";
 
 export default function InstantProducts() {
   const { state } = useInstantProducts();
@@ -11,12 +12,12 @@ export default function InstantProducts() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {state.products.map((product, index) => (
           <Link
-            href={`/product?id=${product.ec_product_id}&name=${product.ec_name}&price=${product.ec_price}`}
+            href={productUrl(product)}
             key={index}
             className="group flex flex-col hover:bg-blue-50 rounded p-2 transition-all duration-200 border border-transparent hover:border-blue-200"
           >
             <div className="relative h-32 w-full mb-2 bg-gray-50 rounded overflow-hidden shadow-sm">
-              <Image
+              <ProductImage
                 src={product.ec_images[0]}
                 alt={product.ec_name!}
                 fill

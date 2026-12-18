@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import ProductImage from "@/components/product-image";
 import Link from "next/link";
 import { useMockServerCartService } from "@/components/providers/server-cart-provider";
 import { useCart } from "@/lib/commerce-engine";
+import { getEffectivePrice, hasPromoPrice } from "@/lib/pricing";
 
 export default function Cart() {
   const { cartItems, updateQuantity, removeFromCart, subtotal, taxes, totalWithTax, checkout, isLoading } =
@@ -35,12 +36,13 @@ export default function Cart() {
                   const coveoHeadlessCartItem = {
                     productId: item.product.ec_product_id!,
                     name: item.product.ec_name!,
-                    price: item.product.ec_price!,
+                    price: getEffectivePrice(item.product),
                   };
+                  const onPromo = hasPromoPrice(item.product);
                   return (
                     <li key={item.product.ec_product_id} className="p-6 flex flex-col sm:flex-row">
                       <div className="flex-shrink-0 w-24 h-24 rounded-md overflow-hidden relative mb-4 sm:mb-0">
-                        <Image
+                        <ProductImage
                           src={item.product.ec_images[0]}
                           alt={item.product.ec_name || "Product"}
                           fill
@@ -51,7 +53,16 @@ export default function Cart() {
                       <div className="sm:ml-6 flex-1 flex flex-col sm:flex-row sm:justify-between">
                         <div>
                           <h3 className="text-lg font-medium text-gray-900">{item.product.ec_name}</h3>
-                          <p className="mt-1 text-sm text-gray-500">${item.product.ec_price}</p>
+                          <p className="mt-1 text-sm">
+                            <span className={onPromo ? "font-medium text-red-600" : "text-gray-500"}>
+                              ${getEffectivePrice(item.product).toFixed(2)}
+                            </span>
+                            {onPromo && (
+                              <s className="ml-2 text-gray-400">
+                                <span className="sr-only">Regular price: </span>${item.product.ec_price.toFixed(2)}
+                              </s>
+                            )}
+                          </p>
                         </div>
                         <div className="mt-4 sm:mt-0 flex items-center">
                           <button

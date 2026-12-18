@@ -1,7 +1,9 @@
 import { Product, ProductList, Recommendations } from "@coveo/headless-react/ssr-commerce";
-import Image from "next/image";
+import ProductImage from "@/components/product-image";
 import { useRouter } from "next/navigation";
 import AddToCartButton from "./cart/add-to-cart-button";
+import { productUrl } from "@/lib/product-url";
+import { getEffectivePrice, hasPromoPrice } from "@/lib/pricing";
 
 export interface ProductButtonWithImageProps {
   methods: Omit<Recommendations, "state" | "subscribe"> | Omit<ProductList, "state" | "subscribe"> | undefined;
@@ -12,10 +14,11 @@ export interface ProductButtonWithImageProps {
 
 export default function ProductButtonWithImage({ methods, product, compact = false }: ProductButtonWithImageProps) {
   const router = useRouter();
+  const onPromo = hasPromoPrice(product);
 
   const onProductClick = (product: Product) => {
     methods?.interactiveProduct({ options: { product } }).select();
-    router.push(`/product?id=${product.ec_product_id}&name=${product.ec_name}&price=${product.ec_price}`);
+    router.push(productUrl(product));
   };
 
   return (
@@ -26,7 +29,7 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
       {/* Product image section */}
       <div className="relative overflow-hidden bg-gray-50 p-2 flex justify-center">
         <button disabled={!methods} onClick={() => onProductClick(product)} className="w-full cursor-pointer">
-          <Image
+          <ProductImage
             src={product.ec_images[0]}
             alt={product.ec_name!}
             width={250}
@@ -52,7 +55,18 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
         <div
           className={`mt-auto border-t ${compact ? "pt-2" : "pt-3"} border-gray-100 flex justify-between items-center`}
         >
-          <span className={`font-bold text-blue-900 ${compact ? "text-sm" : "text-lg"}`}>${product.ec_price}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span
+              className={`font-bold ${onPromo ? "text-red-600" : "text-blue-900"} ${compact ? "text-sm" : "text-lg"}`}
+            >
+              ${getEffectivePrice(product).toFixed(2)}
+            </span>
+            {onPromo && (
+              <s className={`text-gray-500 ${compact ? "text-xs" : "text-sm"}`}>
+                <span className="sr-only">Regular price: </span>${product.ec_price!.toFixed(2)}
+              </s>
+            )}
+          </span>
           <AddToCartButton product={product} methods={methods} />
         </div>
       </div>

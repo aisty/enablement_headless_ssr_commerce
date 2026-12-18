@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f1f5f9"/>
+  <path d="M0 330 L120 200 L190 270 L280 150 L400 300 V400 H0Z" fill="#cbd5e1"/>
+  <path d="M280 150 L250 190 L275 185 L300 175Z" fill="#fff"/>
+  <rect x="150" y="110" width="34" height="230" rx="17" fill="#2563eb" transform="rotate(-12 167 225)"/>
+  <rect x="215" y="110" width="34" height="230" rx="17" fill="#dc2626" transform="rotate(12 232 225)"/>
+  <rect x="152" y="215" width="30" height="16" rx="4" fill="#1e293b" transform="rotate(-12 167 225)"/>
+  <rect x="217" y="215" width="30" height="16" rx="4" fill="#1e293b" transform="rotate(12 232 225)"/>
+  <text x="200" y="70" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#334155">Sample image</text>
+</svg>

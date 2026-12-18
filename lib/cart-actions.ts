@@ -3,6 +3,7 @@
 import { Product, CartInitialState } from "@coveo/headless-react/ssr-commerce";
 import { cookies } from "next/headers";
 import { v4 as uuidv4 } from "uuid";
+import { getEffectivePrice } from "./pricing";
 
 // This file provides mock server-side actions for managing a shopping cart.
 // It uses cookies to store cart items and provides functions to manipulate the cart.
@@ -17,6 +18,8 @@ type SimplifiedProductForCookieStorage = {
   ec_product_id: string;
   ec_name: string;
   ec_price: number;
+  /** Optional so carts saved before promo prices were stored still parse. */
+  ec_promo_price?: number | null;
   ec_images: string[];
 };
 
@@ -86,6 +89,7 @@ export async function addToCart(product: Product, quantity: number = 1): Promise
       ec_product_id: productId,
       ec_name: product.ec_name ?? "",
       ec_price: product.ec_price ?? 0,
+      ec_promo_price: product.ec_promo_price ?? null,
       ec_images: product.ec_images ?? [],
     };
     cartItems.push({ product: simplifiedProduct, quantity });
@@ -124,7 +128,7 @@ export async function getCartCount(): Promise<number> {
 
 export async function getSubtotal(): Promise<number> {
   const cartItems = await getCartFromCookies();
-  return cartItems.reduce((total, item) => total + Number(item.product.ec_price) * item.quantity, 0);
+  return cartItems.reduce((total, item) => total + getEffectivePrice(item.product) * item.quantity, 0);
 }
 
 export async function getTaxes(): Promise<number> {
@@ -148,7 +152,7 @@ export async function getCartItemsWithMetadata(): Promise<CartInitialState["item
 
   return cartItems.map((item) => ({
     name: item.product.ec_name!,
-    price: item.product.ec_price!,
+    price: getEffectivePrice(item.product),
     productId: item.product.ec_product_id!,
     quantity: item.quantity,
   }));

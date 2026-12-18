@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f3f4f6"/>
+  <path d="M120 170 L200 130 L280 170 L280 270 L200 310 L120 270Z" fill="#cbd5e1"/>
+  <path d="M120 170 L200 210 L280 170 L200 130Z" fill="#e2e8f0"/>
+  <path d="M200 210 V310" stroke="#94a3b8" stroke-width="4"/>
+  <text x="200" y="80" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#475569">Sample image</text>
+</svg>
