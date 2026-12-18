@@ -32,6 +32,7 @@ export const {
   useStandaloneSearchBox,
   useProductList,
   useInstantProducts,
+  useRecentQueriesList,
   useSearchBox,
   useParameterManager,
   useFacetGenerator,

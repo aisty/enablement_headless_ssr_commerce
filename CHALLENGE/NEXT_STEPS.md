@@ -249,8 +249,15 @@ I will test your submission by following your steps only, so anything you don't 
     4. ML model failed to start due to low data availability, so they are not used in the recommandations
 
 - [ ] **Task 3: recent searches**
+
   - How to test:
-    1. …
+    1. After 7 searches with one duplicate (kayak, Shoe, board, paddle, surf, kayak, towel), the list was towel, kayak, surf, paddle, board. That's the
+       newest 5 with no duplicates, all lowercased.
+    2. After a reload, clicking into the empty box showed the same list.
+    3. Clicking board opened /search?q=board and moved board to the top of the list.
+    4. Typing ka hid the recent list.
+    5. Clear emptied the list, and it stayed empty after a reload.
+
 - [ ] **Task 4: summary and no results**
   - How to test:
     1. …

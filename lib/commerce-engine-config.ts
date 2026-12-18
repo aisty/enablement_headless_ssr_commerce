@@ -14,6 +14,7 @@ import {
   defineSort,
   definePagination,
   defineProductView,
+  defineRecentQueriesList,
   ContextState,
 } from "@coveo/headless-react/ssr-commerce";
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
@@ -61,6 +62,7 @@ export default {
       options: { redirectionUrl: "/search" },
     }),
     instantProducts: defineInstantProducts(),
+    recentQueriesList: defineRecentQueriesList({ options: { maxLength: 5 } }),
     parameterManager: defineParameterManager(),
     facetGenerator: defineFacetGenerator(),
     sort: defineSort(),
