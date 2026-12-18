@@ -7,6 +7,7 @@ import {
   defineRecommendations,
   defineContext,
   defineSummary,
+  defineBreadcrumbManager,
   defineStandaloneSearchBox,
   defineInstantProducts,
   defineParameterManager,
@@ -56,6 +57,7 @@ export default {
     cart: defineCart(),
     context: defineContext(),
     summary: defineSummary(),
+    breadcrumbManager: defineBreadcrumbManager(),
     productList: defineProductList(),
     searchBox: defineSearchBox(),
     standaloneSearchBox: defineStandaloneSearchBox({

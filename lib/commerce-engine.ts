@@ -29,6 +29,7 @@ export const {
   useCart,
   useContext,
   useSummary,
+  useBreadcrumbManager,
   useStandaloneSearchBox,
   useProductList,
   useInstantProducts,

@@ -176,6 +176,15 @@ Tell visitors how many products they are looking at, and show something helpful 
 - Write one component and reuse it on all three pages. For the query, look at what `useSearchBox` or `useParameterManager` can tell you, and remember that listing pages have no query.
 - For **Clear filters**, look at `defineBreadcrumbManager`, or at the facet controllers you already have.
 
+### Implementation
+
+- components/product-results.tsx: one component that all three pages now use in place of their separate sort, grid and pagination blocks. It shows one of three things:
+  - Summary, sort, grid and pagination when there are products. On the search page the summary includes the query, which I read from useSummary().state.query. Listing pages don't have that field, so they just say "products".
+  - "No results" panel when nothing matches. It repeats the query and suggests checking the spelling, using fewer words, or removing filters. The spelling and fewer-words tips only appear when there's a query. It shows Clear filters when facets are selected, plus a link back to the home page.
+  - Error panel when the request fails, with Try again and a home-page link.
+  - lib/commerce-engine-config.ts and lib/commerce-engine.ts: added the breadcrumb manager controller (breadcrumbManager: defineBreadcrumbManager()) and exported useBreadcrumbManager. It tells the panel whether any filters are selected and clears them all.
+  - app/page.tsx, app/search/page.tsx, app/listing/[slug]/page.tsx: now use <ProductResults />. The home page keeps its "All products" heading.
+
 ---
 
 ## Task 5: Add a "Backpacks" listing page with merchandising rules
@@ -260,7 +269,18 @@ I will test your submission by following your steps only, so anything you don't 
 
 - [ ] **Task 4: summary and no results**
   - How to test:
-    1. …
+    1.  / │ Showing 1–30 of 1,064 products
+    2.  /search?q=kayak&page=1 │ Showing 31–60 of 400 results for kayak
+    3.  /listing/paddleboards?page=1 │ Showing 31–60 of 420 products
+    4.  /search?q=zzqxqvv │ No results for "zzqxqvv", with tips, no Clear filters button
+    5.  /search?q=kayak&f-ec_brand=ZZNoSuchBrand │ No results, with a Clear filters button
+    6.  /listing/paddleboards?f-ec_brand=ZZNoSuchBrand │ No products found, with a Clear filters button
+    7.  /search?q=kayak&page=1 │ Showing 31–60 of 400 results for kayak
+    8.  /listing/paddleboards?page=1 │ Showing 31–60 of 420 products
+    9.  /search?q=zzqxqvv │ No results for "zzqxqvv", with tips, no Clear filters button
+    10. /search?q=kayak&f-ec_brand=ZZNoSuchBrand │ No results, with a Clear filters button
+    11. /listing/paddleboards?f-ec_brand=ZZNoSuchBrand │ No products found, with a Clear filters button
+    12. /listing/kayaks (a listing that doesn't exist) │ Error panel
 - [ ] **Task 5: Backpacks listing page**
   - How to test:
     1. …
