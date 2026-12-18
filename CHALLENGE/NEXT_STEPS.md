@@ -233,7 +233,7 @@ For each task, tick the box and write **step-by-step instructions I can follow t
 
 I will test your submission by following your steps only, so anything you don't describe can't earn marks.
 
-- [ ] **Task 1: product page**
+- [x] **Task 1: product page**
 
   - How to test:
 
@@ -249,7 +249,7 @@ I will test your submission by following your steps only, so anything you don't 
 
     Note: products list was updated locally and re-uploaded.
 
-- [ ] **Task 2: PDP recommendations** (plus the write-up)
+- [x] **Task 2: PDP recommendations** (plus the write-up)
 
   - How to test:
     1. Go to a PDP page, view the recomamndations
@@ -257,7 +257,7 @@ I will test your submission by following your steps only, so anything you don't 
     3. you may hit the same recommandations on multiple products as we do not have enough data to generate the correct ones
     4. ML model failed to start due to low data availability, so they are not used in the recommandations
 
-- [ ] **Task 3: recent searches**
+- [x] **Task 3: recent searches**
 
   - How to test:
     1. After 7 searches with one duplicate (kayak, Shoe, board, paddle, surf, kayak, towel), the list was towel, kayak, surf, paddle, board. That's the
@@ -267,7 +267,7 @@ I will test your submission by following your steps only, so anything you don't 
     4. Typing ka hid the recent list.
     5. Clear emptied the list, and it stayed empty after a reload.
 
-- [ ] **Task 4: summary and no results**
+- [x] **Task 4: summary and no results**
   - How to test:
     1.  / │ Showing 1–30 of 1,064 products
     2.  /search?q=kayak&page=1 │ Showing 31–60 of 400 results for kayak
@@ -281,9 +281,10 @@ I will test your submission by following your steps only, so anything you don't 
     10. /search?q=kayak&f-ec_brand=ZZNoSuchBrand │ No results, with a Clear filters button
     11. /listing/paddleboards?f-ec_brand=ZZNoSuchBrand │ No products found, with a Clear filters button
     12. /listing/kayaks (a listing that doesn't exist) │ Error panel
-- [ ] **Task 5: Backpacks listing page**
+- [x] **Task 5: Backpacks listing page**
   - How to test:
-    1. …
+    1. Go to http://localhost:3001/listing/backpacks . The configurations are already done
+    2. Asses that the data displayed is in the right format and ranking
 
 ---
 
