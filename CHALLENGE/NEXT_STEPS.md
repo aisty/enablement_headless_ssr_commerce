@@ -107,6 +107,24 @@ Show a carousel of related products (for example "Frequently viewed together") b
 - Follow section 4.5 of the guide to add the slot. `<RecommendationSlots slots={[...]} url="/product" />` renders it.
 - The hard part is "depends on the product being viewed." In this project's Headless version, `defineRecommendations` takes a `productId` option when the slot is **declared**, not when the page is requested. Read the [recommendations docs](https://docs.coveo.com/coveo-platform/commerce/build-commerce-interfaces/approaches-for-building-product-discovery-interfaces/headless-for-commerce/headless-commerce-usage-ssr/build-product-discovery-interfaces/build-recommendation-interfaces-ssr.md) and choose an approach. Several are valid. Justify yours.
 
+### How it works
+
+1. Define a new slot in Merchandising Hub, for PDP, the id is stored in the env file as requested
+2. Created a Recommanded Products Model
+3. Associated with the model with the query pipeline
+
+As there are just a few actions, the recommandations might not work as expected, for the moment.
+
+### Implmentation
+
+fetchStaticState accepts { enabled: true, productId } for each slot on every request. Headless merges that over the options set when the slot was declared and sends it to Coveo as context.product.productId. On the client, the React provider re-sends the same productId when it takes over, so the client-side controller stays tied to the same product. No workaround was needed.
+
+Passing the current product to Coveo. The PDP reads id from the URL, loads the product, and renders <RecommendationSlots slots={["viewedTogetherPdp"]} productId={…} />. That passes productId down to recommendationEngineDefinition.fetchStaticState({ controllers: { viewedTogetherPdp: { enabled: true, productId } } }). In Headless 3.24 each slot definition merges these per-request options over the options it was declared with. The controller sends the product as context.product.productId, and buildProviderWithDefinition re-sends state.productId when the page hydrates. The slot is declared once, with no product, and the product is supplied on each request.
+
+Alternatives considered. (1) Declaring a controller per product at definition time doesn't work for a catalog that changes at runtime, and Headless rejects two controllers with the same slot ID. (2) Rendering an empty slot on the server and calling refresh() on the client with the product loses server rendering, adds a second round trip and causes layout shift. (3) Building a separate engine for each request duplicates the shared engine setup.
+
+Trade-offs. The product ID applies to every slot in the same RecommendationSlots call, so mixing seeded and unseeded slots means two calls. The recommendations are a second Coveo request next to the product lookup. Suspense keeps it from blocking the details, but it's still extra latency per PDP. The approach depends on per-request productId support in Headless ≥ 3.x and would need revisiting on a downgrade. The page is force-dynamic, so nothing is cached and every PDP view hits Coveo.
+
 ---
 
 ## Task 3: Add recent searches to the search box
@@ -223,8 +241,13 @@ I will test your submission by following your steps only, so anything you don't 
     Note: products list was updated locally and re-uploaded.
 
 - [ ] **Task 2: PDP recommendations** (plus the write-up)
+
   - How to test:
-    1. …
+    1. Go to a PDP page, view the recomamndations
+    2. go to another product, another type, from a different category, view the recommandations
+    3. you may hit the same recommandations on multiple products as we do not have enough data to generate the correct ones
+    4. ML model failed to start due to low data availability, so they are not used in the recommandations
+
 - [ ] **Task 3: recent searches**
   - How to test:
     1. …

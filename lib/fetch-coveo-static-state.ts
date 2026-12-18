@@ -24,12 +24,14 @@ export async function fetchCoveoStaticState<Definition extends AvailableCommerce
     url?: string;
     urlParameters?: CommerceSearchParameters;
     recommendationsSlots?: AvailableRecommendationsSlots;
+    /** Seeds the recommendation slots with the product being viewed (sent to Coveo as `context.product.productId`). */
+    productId?: string;
   } = {},
 ): Promise<{
   staticState: AvailableStaticState<Definition>;
   navigatorContext: NextJsNavigatorContext;
 }> {
-  const { recommendationsSlots, url, urlParameters } = {
+  const { recommendationsSlots, url, urlParameters, productId } = {
     ...defaultFetchCoveoStaticStateOptions,
     ...options,
   };
@@ -47,11 +49,16 @@ export async function fetchCoveoStaticState<Definition extends AvailableCommerce
   const items = await getCartItemsWithMetadata();
 
   // For recommendation engine definitions, we need to fetch the recommendations slots
-  // This is done by creating an object with the slots as keys and setting them to enabled
-  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean }>>((acc, slot) => {
-    acc[slot] = { enabled: true };
-    return acc;
-  }, {});
+  // This is done by creating an object with the slots as keys and setting them to enabled.
+  // `productId` is a per-request controller prop: Headless merges it over the options declared in
+  // defineRecommendations, and the provider passes it back (from the controller state) when hydrating on the client.
+  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean; productId?: string }>>(
+    (acc, slot) => {
+      acc[slot] = { enabled: true, ...(productId && { productId }) };
+      return acc;
+    },
+    {},
+  );
 
   // Fetches the static state of the app with initial state (when applicable)
   const staticState = await engineDefinition[definition].fetchStaticState({

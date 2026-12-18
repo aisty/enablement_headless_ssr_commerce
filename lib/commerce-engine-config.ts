@@ -19,11 +19,12 @@ import {
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
 
 // One recommendations controller per slot declared in lib/recommendations.ts.
+// Slots without a configured ID are skipped: an empty slot ID would fail validation (and two of them would collide).
+// The product to seed a slot with is not set here; it is passed per request (see fetchCoveoStaticState).
 const recommendationControllers = Object.fromEntries(
-  Object.entries(recommendationSlots).map(([key, slotId]) => [
-    key,
-    defineRecommendations({ options: { slotId: slotId! } }),
-  ]),
+  Object.entries(recommendationSlots)
+    .filter(([, slotId]) => !!slotId)
+    .map(([key, slotId]) => [key, defineRecommendations({ options: { slotId: slotId! } })]),
 ) as Record<RecommendationSlot, ReturnType<typeof defineRecommendations>>;
 
 export const defaultContext: {
